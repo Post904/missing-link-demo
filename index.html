@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missing Link — The back-office piece you were missing</title>
+<style>
+  :root{
+    --bg:#0d1420; --panel:#141d2e; --panel2:#1b2740; --ink:#eaf1fb; --mut:#8ea3c0;
+    --accent:#1f9d8f; --accent2:#27c2b0; --line:#243349; --danger:#e06d6d; --good:#48c78e; --warn:#e0b54a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;background:
+    radial-gradient(1200px 700px at 80% -10%, #15233b 0%, transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, #122d2a 0%, transparent 55%), var(--bg);
+    color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;gap:10px;padding:16px 26px;border-bottom:1px solid var(--line)}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px;font-size:18px}
+  .logo .mark{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--accent2),var(--accent));box-shadow:0 0 18px rgba(39,194,176,.55)}
+  .logo .mark svg{width:18px;height:18px}
+  .logo span.mut{color:var(--mut);font-weight:600;font-size:14px}
+  .steps{margin-left:auto;display:flex;gap:7px;align-items:center;font-size:12px;color:var(--mut)}
+  .pill{width:26px;height:5px;border-radius:3px;background:var(--line)}
+  .pill.on{background:linear-gradient(90deg,var(--accent2),var(--accent))}
+  .wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:34px 18px}
+  .card{width:100%;max-width:560px;background:linear-gradient(180deg,var(--panel),#111a29);
+    border:1px solid var(--line);border-radius:18px;padding:38px 38px 32px;
+    box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .card.wide{max-width:960px}
+  .ey{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2);font-weight:700;margin-bottom:10px}
+  h1{font-size:27px;line-height:1.2;margin-bottom:8px}
+  h1.big{font-size:34px}
+  .sub{color:var(--mut);font-size:15px;line-height:1.5;margin-bottom:26px}
+  label{display:block;font-size:13px;color:var(--mut);margin:16px 0 6px;font-weight:600}
+  input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    padding:13px 14px;border-radius:11px;font-size:15px;outline:none;transition:border .15s}
+  input:focus,select:focus{border-color:var(--accent)}
+  .row{display:flex;gap:14px}.row>div{flex:1}
+  .btn{margin-top:26px;width:100%;border:none;cursor:pointer;font-size:16px;font-weight:700;
+    padding:15px;border-radius:12px;color:#04130f;background:linear-gradient(135deg,var(--accent2),var(--accent));
+    box-shadow:0 12px 30px rgba(31,157,143,.35);transition:transform .12s,filter .12s}
+  .btn:hover{filter:brightness(1.07)}.btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;color:var(--mut);box-shadow:none;border:1px solid var(--line);margin-top:14px}
+  .btn.ghost:hover{color:var(--ink)}
+  .hero{text-align:center}
+  .hero .glyph{width:88px;height:88px;border-radius:24px;margin:6px auto 22px;
+    background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 50px rgba(39,194,176,.5)}
+  .hero .glyph svg{width:46px;height:46px}
+  .tag{display:inline-block;color:var(--accent2);font-size:13px;font-weight:700;margin-bottom:14px;
+    border:1px solid var(--line);background:var(--panel2);padding:5px 12px;border-radius:20px}
+  .feat{display:flex;gap:13px;text-align:left;background:var(--panel2);border:1px solid var(--line);
+    border-radius:13px;padding:15px 16px;margin-top:12px}
+  .feat .ic{font-size:22px;width:30px;text-align:center}
+  .feat h4{font-size:15px;margin-bottom:2px}.feat p{font-size:13px;color:var(--mut);line-height:1.4}
+  .drop{border:2px dashed var(--line);border-radius:14px;padding:32px;text-align:center;color:var(--mut);
+    cursor:pointer;transition:.15s;background:var(--panel2)}
+  .drop:hover{border-color:var(--accent);color:var(--ink)}
+  .drop .big{font-size:34px;margin-bottom:8px}
+  .files{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .file{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:10px 13px;font-size:14px}
+  .file .ok{margin-left:auto;color:var(--good);font-weight:700}
+  .toggle{display:flex;gap:14px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);
+    border-radius:13px;padding:16px;margin-top:12px;cursor:pointer;transition:.15s}
+  .toggle.on{border-color:var(--accent);background:linear-gradient(180deg,#15302c,#16233a)}
+  .toggle .sw{width:46px;height:26px;border-radius:14px;background:var(--line);position:relative;flex-shrink:0;transition:.18s;margin-top:2px}
+  .toggle.on .sw{background:var(--accent)}
+  .toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.18s}
+  .toggle.on .sw::after{left:23px}
+  .toggle h4{font-size:15px;margin-bottom:3px}.toggle p{font-size:13px;color:var(--mut);line-height:1.45}
+  .toggle .price{font-size:13px;color:var(--accent2);font-weight:700;margin-top:5px}
+  .check{width:78px;height:78px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));
+    margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:40px;color:#04130f;
+    box-shadow:0 0 50px rgba(39,194,176,.5)}
+  /* dashboard */
+  .dhead{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .dhead .live{margin-left:auto;font-size:12px;color:var(--good);display:flex;align-items:center;gap:7px;
+    background:var(--panel2);border:1px solid var(--line);padding:7px 12px;border-radius:20px;white-space:nowrap}
+  .dhead .live .dotlive{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .dash{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+  .tile{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left}
+  .tile .t{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+  .tile .v{font-size:25px;font-weight:800}
+  .tile .v.money{color:var(--good)}
+  .tile .v.alert{color:var(--warn)}
+  .tile .s{font-size:12px;margin-top:6px;color:var(--good)}
+  .tile .s.warn{color:var(--warn)}
+  .cols{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}
+  @media(max-width:760px){.dash{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}
+  .panelbox{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left}
+  .panelbox h4{font-size:14px;margin-bottom:12px;color:var(--accent2);display:flex;align-items:center;gap:8px}
+  .brief li{list-style:none;font-size:13.5px;color:var(--ink);padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;line-height:1.4}
+  .brief li:last-child{border:none}.brief li .ic{flex-shrink:0}
+  .recon{display:flex;flex-direction:column;gap:9px}
+  .ritem{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--panel)}
+  .ritem.bad{border-color:rgba(224,109,109,.5)}
+  .ritem.ok{border-color:rgba(72,199,142,.4)}
+  .ritem .rtop{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
+  .ritem .rtop .badge{margin-left:auto;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:700}
+  .badge.bad{background:rgba(224,109,109,.16);color:var(--danger)}
+  .badge.ok{background:rgba(72,199,142,.16);color:var(--good)}
+  .ritem .rdetail{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.45}
+  .recall{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--panel);margin-bottom:9px;font-size:13px;line-height:1.4}
+  .recall .cls{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:7px}
+  .cls.c1{background:rgba(224,109,109,.18);color:var(--danger)}
+  .cls.gen{background:rgba(224,181,74,.18);color:var(--warn)}
+  .center{text-align:center;margin-top:22px}
+  .muted-link{color:var(--mut);font-size:13px}
+  .backrow{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+  .back{color:var(--mut);font-size:14px;cursor:pointer;border:none;background:none}
+  .back:hover{color:var(--ink)}
+  .pick{display:flex;gap:12px;margin-top:8px}
+  .pick .opt{flex:1;border:1px solid var(--line);background:var(--panel2);border-radius:13px;padding:16px;cursor:pointer;transition:.15s;text-align:center}
+  .pick .opt:hover{border-color:var(--accent)}
+  .pick .opt.on{border-color:var(--accent);background:linear-gradient(180deg,#15302c,#16233a)}
+  .pick .opt .pic{font-size:30px;margin-bottom:6px}
+  .pick .opt h4{font-size:14px}.pick .opt p{font-size:11.5px;color:var(--mut);margin-top:3px}
+  .src{font-size:11px;color:var(--mut);margin-top:14px;text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">
+    <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#04130f" stroke-width="2.4" stroke-linecap="round"><path d="M9 12a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3"/><path d="M8.5 8.5 6 6a3.5 3.5 0 0 0-5 5l2.5 2.5"/><path d="M15.5 15.5 18 18a3.5 3.5 0 0 0 5-5l-2.5-2.5"/></svg></span>
+    Missing Link <span class="mut">setup</span>
+  </div>
+  <div class="steps" id="steps"></div>
+</div>
+<div class="wrap"><div id="screen"></div></div>
+
+<script>
+/* ============================================================
+   LIVE ENGINE DATA — generated by the Missing Link engine
+   (recall watchers + reconciliation + brief generator).
+   NHTSA + openFDA, real recalls. Reconciliation caught real
+   overcharges. This is the actual output, embedded.
+   ============================================================ */
+const LIVE = {"generated":"2026-06-07T13:47:23","customers":{"auto_shop":{"name":"Redline Auto Repair","industry":"Auto Repair","stats":{"invoices_checked":2,"invoices_matched":0,"recall_alerts":0,"recalls_total":12,"month_value":817.48,"overcharge_caught":45.0},"brief":[{"icon":"🧾","text":"INV-NAPA-8841: 5W-30 synthetic, 5qt: billed $31.00/ea, expected $27.50/ea (over by $21.00)"},{"icon":"🧾","text":"INV-ORLY-2290: Wiper blade 22in: billed qty 10, ordered 8."},{"icon":"📅","text":"Monthly revenue summary ready on the 1st."}],"reconciliation":[{"invoice":"INV-NAPA-8841","supplier":"NAPA Auto Parts","invoice_total":387.5,"po_total":366.5,"overcharge":21.0,"matched":false,"issues":[{"type":"price_mismatch","sku":"OIL-5W30","desc":"5W-30 synthetic, 5qt","detail":"5W-30 synthetic, 5qt: billed $31.00/ea, expected $27.50/ea (over by $21.00)","impact":21.0}]},{"invoice":"INV-ORLY-2290","supplier":"O'Reilly","invoice_total":429.98,"po_total":405.98,"overcharge":24.0,"matched":false,"issues":[{"type":"qty_mismatch","sku":"WPR-22","desc":"Wiper blade 22in","detail":"Wiper blade 22in: billed qty 10, ordered 8.","impact":24.0}]}],"top_recalls":["2019 Honda Accord — FUEL SYSTEM, GASOLINE:DELIVERY:FUEL PUMP","2019 Honda Accord — ELECTRICAL SYSTEM:BODY CONTROL MODULE:SOFTWARE","2019 Honda Accord — SEAT BELTS:FRONT:BUCKLE ASSEMBLY"]},"medical_supply":{"name":"Smith Medical Supply","industry":"Medical / Supply Reseller","stats":{"invoices_checked":2,"invoices_matched":1,"recall_alerts":11,"recalls_total":30,"month_value":6240.0,"overcharge_caught":30.0},"brief":[{"icon":"🧾","text":"INV-DEXC-1043: Dexcom G7 sensor (3pk): billed $32.00/ea, expected $30.00/ea (over by $30.00)"},{"icon":"🧾","text":"INV-DEXC-1043: Dexcom G7 transmitter: billed qty 8, ordered 10."},{"icon":"⚠️","text":"Recall: [Class I] North American Rescue LLC. — AIDBAGs are first aid kits of convenience composed…"},{"icon":"⚠️","text":"Recall: [Class I] Trividia Health, Inc. — Owner's Booklets and Instructions for Use that are used…"},{"icon":"📅","text":"Monthly revenue summary ready on the 1st."}],"reconciliation":[{"invoice":"INV-INSU-1042","supplier":"Insulet (Omnipod)","invoice_total":5400.0,"po_total":5400.0,"overcharge":0.0,"matched":true,"issues":[]},{"invoice":"INV-DEXC-1043","supplier":"Dexcom","invoice_total":840.0,"po_total":900.0,"overcharge":-60.0,"matched":false,"issues":[{"type":"price_mismatch","sku":"G7-SENS","desc":"Dexcom G7 sensor (3pk)","detail":"Dexcom G7 sensor (3pk): billed $32.00/ea, expected $30.00/ea (over by $30.00)","impact":30.0},{"type":"qty_mismatch","sku":"G7-TX","desc":"Dexcom G7 transmitter","detail":"Dexcom G7 transmitter: billed qty 8, ordered 10.","impact":-90.0}]}],"top_recalls":["[Class I] North American Rescue LLC. — AIDBAGs are first aid kits of convenience composed…","[Class I] Trividia Health, Inc. — Owner's Booklets and Instructions for Use that are used…","[Class I] Abbott Diabetes Care, Inc. — FreeStyle Libre 3 Sensor REF 72081-01 UDI-DI code…"]}}};
+
+const TOTAL=5;
+let state={name:"",biz:"",email:"",industry:"",sells:"",files:[],custKey:"medical_supply",
+  services:{invoices:true,recalls:true,brief:true}};
+
+/* Industry → which demo customer's live data the dashboard shows */
+const INDUSTRY_MAP={
+  "Auto repair / parts":{key:"auto_shop", biz:"Redline Auto Repair", sells:"Oil, filters, wipers, brake & engine parts", placeholderFiles:["April-invoices.pdf","INV-NAPA-8841.pdf","INV-ORLY-2290.pdf","monthly-sales.csv"], source:"NHTSA vehicle recalls"},
+  "Medical / supply reseller":{key:"medical_supply", biz:"Smith Medical Supply", sells:"Diabetic supplies — pumps, sensors, test strips", placeholderFiles:["April-invoices.pdf","invoice-1042.pdf","invoice-1043.pdf","monthly-sales.csv"], source:"openFDA device recalls"}
+};
+
+function pills(active){
+  let h="";for(let i=1;i<=TOTAL;i++)h+=`<div class="pill ${i<=active?'on':''}"></div>`;
+  return `<span>Step ${Math.min(active,TOTAL)} of ${TOTAL}</span>${h}`;
+}
+function setSteps(n){document.getElementById('steps').innerHTML = n>=1&&n<=TOTAL?pills(n):"";}
+function render(html,step){document.getElementById('screen').innerHTML=html;setSteps(step);window.scrollTo(0,0);}
+
+/* ---------- 0: WELCOME ---------- */
+function welcome(){
+  render(`<div class="card hero">
+    <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#04130f" stroke-width="2.2" stroke-linecap="round"><path d="M9 12a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3"/><path d="M8.5 8.5 6 6a3.5 3.5 0 0 0-5 5l2.5 2.5"/><path d="M15.5 15.5 18 18a3.5 3.5 0 0 0 5-5l-2.5-2.5"/></svg></div>
+    <div class="tag">The Missing Link in your business</div>
+    <h1 class="big">Welcome to Missing Link</h1>
+    <p class="sub">The back-office piece you were missing. We check your invoices, watch for recalls on what you carry, and send one clear morning brief. Setup takes about 3 minutes.</p>
+    <div class="feat"><div class="ic">🧾</div><div><h4>Invoice reconciliation</h4><p>Every invoice matched line-by-line against your orders — overcharges flagged automatically.</p></div></div>
+    <div class="feat"><div class="ic">⚠️</div><div><h4>Recall &amp; alert monitoring</h4><p>We watch the right recall source for your industry so you're never caught off guard.</p></div></div>
+    <div class="feat"><div class="ic">☀️</div><div><h4>Daily morning brief</h4><p>One short summary of what needs your attention today.</p></div></div>
+    <button class="btn" onclick="account()">Get started</button>
+    <div class="center"><span class="muted-link">Already have an account? Sign in</span></div>
+  </div>`,0);
+}
+
+/* ---------- 1: ACCOUNT ---------- */
+function account(){
+  render(`<div class="card">
+    <div class="ey">Create your account</div>
+    <h1>Let's set you up</h1>
+    <p class="sub">This is the login you'll use to check your dashboard.</p>
+    <div class="row">
+      <div><label>Your name</label><input id="f_name" value="${esc(state.name)}" placeholder="Jane Smith"></div>
+      <div><label>Business name</label><input id="f_biz" value="${esc(state.biz)}" placeholder="Smith Medical Supply"></div>
+    </div>
+    <label>Work email</label><input id="f_email" value="${esc(state.email)}" placeholder="jane@smithsupply.com">
+    <label>Create a password</label><input type="password" placeholder="••••••••">
+    <button class="btn" onclick="saveAccount()">Continue</button>
+  </div>`,1);
+}
+function saveAccount(){state.name=val('f_name');state.biz=val('f_biz');state.email=val('f_email');business();}
+
+/* ---------- 2: BUSINESS (industry drives everything) ---------- */
+function business(){
+  render(`<div class="card">
+    <div class="backrow"><button class="back" onclick="account()">← Back</button></div>
+    <div class="ey">About your business</div>
+    <h1>What industry are you in?</h1>
+    <p class="sub">This tells us which recall source to watch for you. Each industry is wired once — then every business in it is automatic.</p>
+    <div class="pick">
+      <div class="opt ${state.industry==='Auto repair / parts'?'on':''}" onclick="pickInd('Auto repair / parts')">
+        <div class="pic">🔧</div><h4>Auto repair / parts</h4><p>Watches NHTSA vehicle recalls</p></div>
+      <div class="opt ${state.industry==='Medical / supply reseller'?'on':''}" onclick="pickInd('Medical / supply reseller')">
+        <div class="pic">🩺</div><h4>Medical / supply</h4><p>Watches openFDA device recalls</p></div>
+    </div>
+    <label>What do you sell or handle? (a few words)</label>
+    <input id="f_sells" value="${esc(state.sells)}" placeholder="Choose an industry above to prefill…">
+    <button class="btn" onclick="saveBiz()">Continue</button>
+  </div>`,2);
+}
+function pickInd(name){
+  state.industry=name;
+  const m=INDUSTRY_MAP[name];
+  state.custKey=m.key;
+  if(!state.sells) state.sells=m.sells;
+  if(!state.biz||Object.values(INDUSTRY_MAP).some(x=>x.biz===state.biz)) state.biz=m.biz;
+  business();
+}
+function saveBiz(){
+  state.sells=val('f_sells');
+  if(!state.industry){alert('Pick an industry to continue.');return;}
+  data();
+}
+
+/* ---------- 3: ADD DATA ---------- */
+function data(){
+  render(`<div class="card">
+    <div class="backrow"><button class="back" onclick="business()">← Back</button></div>
+    <div class="ey">Add your data</div>
+    <h1>Upload your invoices</h1>
+    <p class="sub">Drop in your recent invoices (PDF, CSV, or images). This is what we'll reconcile each month. You can add more anytime.</p>
+    <div class="drop" onclick="fakeUpload()">
+      <div class="big">📂</div>
+      <div><b>Click to upload</b> or drag files here</div>
+      <div style="font-size:12px;margin-top:6px">PDF, CSV, JPG, PNG — up to 25MB each</div>
+    </div>
+    <div class="files" id="filelist">${renderFiles()}</div>
+    <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
+      <label style="margin-top:0">Or connect a data source (optional)</label>
+      <div class="row" style="margin-top:4px">
+        <button class="btn ghost" style="margin-top:0" onclick="fakeUpload()">＋ QuickBooks</button>
+        <button class="btn ghost" style="margin-top:0" onclick="fakeUpload()">＋ Google Sheets</button>
+      </div>
+      <p style="font-size:12px;color:var(--mut);margin-top:10px;line-height:1.5">Connect once with a single login — Missing Link pulls automatically after that. No regular uploading.</p>
+    </div>
+    <button class="btn" onclick="services()">Continue</button>
+  </div>`,3);
+}
+function fakeUpload(){
+  const list=INDUSTRY_MAP[state.industry]?INDUSTRY_MAP[state.industry].placeholderFiles:["April-invoices.pdf","invoice-1042.pdf","invoice-1043.pdf","monthly-sales.csv"];
+  const next=list[state.files.length];
+  if(next){state.files.push(next);document.getElementById('filelist').innerHTML=renderFiles();}
+}
+function renderFiles(){return state.files.map(f=>`<div class="file">📄 ${esc(f)}<span class="ok">✓ added</span></div>`).join("");}
+
+/* ---------- 4: SERVICES ---------- */
+function services(){
+  const s=state.services;
+  render(`<div class="card">
+    <div class="backrow"><button class="back" onclick="data()">← Back</button></div>
+    <div class="ey">Choose your services</div>
+    <h1>What should we handle?</h1>
+    <p class="sub">Turn on what you want. You can change this anytime.</p>
+    <div class="toggle ${s.invoices?'on':''}" onclick="tog('invoices')">
+      <div class="sw"></div><div><h4>🧾 Invoice reconciliation</h4>
+      <p>We match every invoice each month and flag mismatches.</p><div class="price">Included</div></div></div>
+    <div class="toggle ${s.recalls?'on':''}" onclick="tog('recalls')">
+      <div class="sw"></div><div><h4>⚠️ Recall &amp; alert monitoring</h4>
+      <p>We watch your suppliers and warn you about recalls.</p><div class="price">Included</div></div></div>
+    <div class="toggle ${s.brief?'on':''}" onclick="tog('brief')">
+      <div class="sw"></div><div><h4>☀️ Daily morning brief</h4>
+      <p>One short summary each morning of what needs you.</p><div class="price">Included</div></div></div>
+    <button class="btn" onclick="done()">Finish setup — $250/mo</button>
+    <div class="center"><span class="muted-link">Month-to-month · cancel anytime · no setup fee</span></div>
+  </div>`,4);
+}
+function tog(k){state.services[k]=!state.services[k];services();}
+
+/* ---------- 5: DONE ---------- */
+function done(){
+  const first=state.name?state.name.split(' ')[0]:'there';
+  render(`<div class="card hero">
+    <div class="check">✓</div>
+    <h1 class="big">You're all set, ${esc(first)}!</h1>
+    <p class="sub">Missing Link is now watching over ${esc(state.biz||'your business')}. Here's your dashboard — this is what you'll see each day, built from real recall &amp; reconciliation data.</p>
+    <button class="btn" onclick="dashboard()">Open my dashboard →</button>
+  </div>`,5);
+}
+
+/* ---------- DASHBOARD (live engine data) ---------- */
+function money(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
+function dashboard(){
+  const c=LIVE.customers[state.custKey];
+  const s=c.stats;
+  const biz=state.biz||c.name;
+  const isAuto=state.custKey==='auto_shop';
+  const recallSrc=INDUSTRY_MAP[state.industry]?INDUSTRY_MAP[state.industry].source:(isAuto?'NHTSA':'openFDA');
+
+  // reconciliation cards
+  const recon=c.reconciliation.map(r=>{
+    const cls=r.matched?'ok':'bad';
+    const badge=r.matched?'<span class="badge ok">✓ matched</span>':`<span class="badge bad">⚠ ${r.issues.length} issue${r.issues.length>1?'s':''}</span>`;
+    const detail=r.matched?'<div class="rdetail">All line items match the purchase order.</div>'
+      :r.issues.map(i=>`<div class="rdetail">• ${esc(i.detail)}</div>`).join('');
+    return `<div class="ritem ${cls}"><div class="rtop">${esc(r.invoice)} · ${esc(r.supplier)} ${badge}</div>${detail}</div>`;
+  }).join('');
+
+  // recall list
+  const recalls=c.top_recalls.map(t=>{
+    const c1=t.indexOf('Class I')>-1 && t.indexOf('Class II')===-1;
+    const clean=t.replace('[Class I]','').replace('[Class II]','').trim();
+    return `<div class="recall"><span class="cls ${c1?'c1':'gen'}">${c1?'CLASS I':'RECALL'}</span>${esc(clean)}</div>`;
+  }).join('');
+
+  // brief
+  const brief=c.brief.map(b=>`<li><span class="ic">${b.icon}</span><span>${esc(b.text)}</span></li>`).join('');
+
+  render(`<div class="card wide">
+    <div class="dhead">
+      <div>
+        <div class="ey">Live dashboard</div>
+        <h1>${esc(biz)}</h1>
+        <p class="sub" style="margin-bottom:0">${esc(c.industry)} · watching ${esc(recallSrc)}</p>
+      </div>
+      <div class="live"><span class="dotlive"></span> Live data · engine run ${esc(LIVE.generated.replace('T',' '))}</div>
+    </div>
+
+    <div class="dash">
+      <div class="tile"><div class="t">Overcharges caught</div><div class="v money">${money(s.overcharge_caught)}</div><div class="s">this period</div></div>
+      <div class="tile"><div class="t">Invoices checked</div><div class="v">${s.invoices_checked}</div><div class="s ${s.invoices_matched<s.invoices_checked?'warn':''}">${s.invoices_matched<s.invoices_checked?'⚠ '+(s.invoices_checked-s.invoices_matched)+' flagged':'✓ all clean'}</div></div>
+      <div class="tile"><div class="t">${isAuto?'Recalls on fleet':'Critical recalls'}</div><div class="v ${s.recall_alerts?'alert':''}">${isAuto?s.recalls_total:s.recall_alerts}</div><div class="s ${(isAuto?s.recalls_total:s.recall_alerts)?'warn':''}">${isAuto?'NHTSA matches':'Class I of '+s.recalls_total+' total'}</div></div>
+      <div class="tile"><div class="t">This period</div><div class="v">${money(s.month_value)}</div><div class="s">✓ reconciled</div></div>
+    </div>
+
+    <div class="cols">
+      <div class="panelbox">
+        <h4>🧾 Invoice reconciliation</h4>
+        <div class="recon">${recon}</div>
+      </div>
+      <div class="panelbox">
+        <h4>☀️ Today's brief</h4>
+        <ul class="brief">${brief}</ul>
+      </div>
+    </div>
+
+    <div class="panelbox" style="margin-top:14px">
+      <h4>⚠️ Recall watch · ${esc(recallSrc)}</h4>
+      ${recalls}
+      <div class="src">Recall data pulled live from public ${isAuto?'NHTSA':'FDA'} sources — no API key, no cost. ${isAuto?s.recalls_total+' recalls':s.recalls_total+' recalls, '+s.recall_alerts+' Class I'} matched against what this business carries.</div>
+    </div>
+
+    <button class="btn ghost" onclick="resetDemo()">↺ Restart the demo</button>
+  </div>`,99);
+}
+
+function resetDemo(){
+  state={name:"",biz:"",email:"",industry:"",sells:"",files:[],custKey:"medical_supply",services:{invoices:true,recalls:true,brief:true}};
+  welcome();
+}
+
+/* helpers */
+function val(id){return document.getElementById(id).value;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+welcome();
+</script>
+</body>
+</html>
